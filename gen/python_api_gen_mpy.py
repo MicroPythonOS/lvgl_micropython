@@ -120,6 +120,10 @@ DEBUG = args.debug
 
 lvgl_path = os.path.dirname(input_header)
 private_header = os.path.join(lvgl_path, 'src', 'lvgl_private.h')
+image_cache_headers = [
+    os.path.join(lvgl_path, 'src', 'misc', 'cache', 'instance', 'lv_image_cache.h'),
+    os.path.join(lvgl_path, 'src', 'misc', 'cache', 'instance', 'lv_image_header_cache.h'),
+]
 
 lv_config_path = os.path.abspath(os.path.join(lvgl_path, '..', 'lv_conf.h'))
 gen_json_path = os.path.join(lvgl_path, 'scripts/gen_json')
@@ -300,6 +304,10 @@ os.environ['PATH'] = (
 cpp_cmd.extend([f'-D{define}' for define in args.define])
 cpp_cmd.extend(['-DPYCPARSER', '-E', f'-I{fake_libc_path}'])
 cpp_cmd.extend([f'-I{include}' for include in args.include])
+if sys.platform.startswith('win'):
+    cpp_cmd.extend([f'/FI"{header}"' for header in image_cache_headers])
+else:
+    cpp_cmd.extend([f'-include "{header}"' for header in image_cache_headers])
 cpp_cmd.append(f'"{input_header}"')
 
 
@@ -1264,7 +1272,7 @@ register_int_ptr_type('i64ptr',
 # Emit Header
 #
 
-input_headers = [input_header, private_header]
+input_headers = [input_header, private_header] + image_cache_headers
 
 print ("""
 /*
