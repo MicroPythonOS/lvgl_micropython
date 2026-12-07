@@ -21,10 +21,12 @@
 /**********************
  *  STATIC PROTOTYPES
  **********************/
+static void * note_failure(void * p, size_t size);
 
 /**********************
  *  STATIC VARIABLES
  **********************/
+static size_t failed_size;
 
 /**********************
  *      MACROS
@@ -63,9 +65,9 @@ void lv_mem_remove_pool(lv_mem_pool_t pool)
 void * lv_malloc_core(size_t size)
 {
 #if MICROPY_MALLOC_USES_ALLOCATED_SIZE
-    return gc_alloc(size, true);
+    return note_failure(gc_alloc(size, true), size);
 #else
-    return m_malloc(size);
+    return note_failure(m_malloc_maybe(size), size);
 #endif
 }
 
@@ -73,10 +75,19 @@ void * lv_realloc_core(void * p, size_t new_size)
 {
 
 #if MICROPY_MALLOC_USES_ALLOCATED_SIZE
-    return gc_realloc(p, new_size, true);
+    return note_failure(gc_realloc(p, new_size, true), new_size);
 #else
-    return m_realloc(p, new_size);
+    return note_failure(m_realloc_maybe(p, new_size, true), new_size);
 #endif
+}
+
+void mp_lv_raise_if_alloc_failed(void)
+{
+    size_t size = failed_size;
+    if(size) {
+        failed_size = 0;
+        m_malloc_fail(size);
+    }
 }
 
 void lv_free_core(void * p)
@@ -106,5 +117,11 @@ lv_result_t lv_mem_test_core(void)
 /**********************
  *   STATIC FUNCTIONS
  **********************/
+
+static void * note_failure(void * p, size_t size)
+{
+    failed_size = p ? 0 : size;
+    return p;
+}
 
 #endif /*LV_STDLIB_MICROPYTHON*/

@@ -359,7 +359,11 @@ extern void *mp_lv_roots;
 #define LV_ASSERT_HANDLER_INCLUDE <stdint.h>
 ///home/user/sources/lvgl_micropython/lib/lv_conf.h:353:27: error: implicit declaration of function 'printf' [-Werror=implicit-function-declaration]
 //#define LV_ASSERT_HANDLER printf("custom handler when assert happens e.g. to restart the MCU"); while(1);   /*Halt by default*/
+#if LV_USE_STDLIB_MALLOC == LV_STDLIB_MPY && !defined(__cplusplus)
+#define LV_ASSERT_HANDLER { extern void mp_lv_raise_if_alloc_failed(void); mp_lv_raise_if_alloc_failed(); while(1); }
+#else
 #define LV_ASSERT_HANDLER while(1);   /*Halt by default*/
+#endif
 
 /*-------------
  * Debug
