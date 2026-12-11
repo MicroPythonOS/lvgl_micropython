@@ -1575,6 +1575,10 @@ static mp_obj_t cast_obj(mp_obj_t type_obj, mp_obj_t obj)
     return cast_obj_type((const mp_obj_type_t *)type_obj, obj);
 }
 
+#if LV_USE_STDLIB_MALLOC == LV_STDLIB_MPY
+void mp_lv_raise_if_alloc_failed(void);
+#endif
+
 static mp_obj_t make_new(
     const mp_lv_obj_fun_builtin_var_t *lv_obj_var,
     const mp_obj_type_t *type,
@@ -1593,7 +1597,12 @@ static mp_obj_t make_new(
         lv_obj = mp_call_function_n_kw(MP_OBJ_FROM_PTR(lv_obj_var), n_args, n_kw, args);
     }
 
-    if (!lv_obj) return mp_const_none;
+    if (lv_obj == mp_const_none) {
+#if LV_USE_STDLIB_MALLOC == LV_STDLIB_MPY
+        mp_lv_raise_if_alloc_failed();
+#endif
+        return mp_const_none;
+    }
 
     mp_lv_obj_t *self = MP_OBJ_TO_PTR(lv_obj);
     if (self->base.type != type)
