@@ -24,7 +24,7 @@
             void *buf2;
             uint32_t buffer_flags;
 
-            bool trans_done;
+            volatile bool trans_done;
             bool rgb565_byte_swap;
 
             lcd_panel_io_t panel_io_handle;
@@ -64,7 +64,7 @@
             void *buf1;
             void *buf2;
 
-            bool trans_done;
+            volatile bool trans_done;
             bool rgb565_byte_swap;
 
             /* stores function pointers to carry out work to be done */

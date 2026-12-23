@@ -176,6 +176,11 @@ mp_obj_t mp_lcd_bus_tx_color(size_t n_args, const mp_obj_t *pos_args, mp_map_t *
     mp_buffer_info_t bufinfo;
     mp_get_buffer_raise(args[ARG_data].u_obj, &bufinfo, MP_BUFFER_READ);
 
+    if (self->callback == mp_const_none) {
+        // asynchronous transfers leave the flag set, clear it before starting this one
+        self->trans_done = false;
+    }
+
     mp_lcd_err_t ret = lcd_panel_io_tx_color(
         args[ARG_self].u_obj,
         (int)args[ARG_cmd].u_int,
